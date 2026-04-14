@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G7Cripto · Siguiente proceso post-landings · Arquitectura, indexación, medición y activación</title>
+  <style>
+    :root{
+      --bg:#08112b;
+      --panel:#0f1b3d;
+      --panel2:#13224b;
+      --card:#0d1736;
+      --line:rgba(255,255,255,.10);
+      --text:#eef3ff;
+      --muted:#b7c2df;
+      --muted2:#8ea0c9;
+      --accent:#dfe7ff;
+      --accentText:#101739;
+      --ok:#1f9d61;
+      --warn:#d79a1e;
+      --bad:#d15b5b;
+      --max:1180px;
+      --shadow:0 18px 60px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#070c1b 0%, #08112b 100%);color:var(--text);font-family:Inter, Arial, sans-serif;line-height:1.5}
+    .wrap{max-width:var(--max);margin:0 auto;padding:28px 22px 64px}
+    .hero{background:linear-gradient(135deg,#101a3a 0%, #142654 55%, #1b3c8b 130%);border:1px solid var(--line);border-radius:28px;padding:34px 30px;box-shadow:var(--shadow);margin-bottom:18px}
+    .eyebrow{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:12px;color:var(--muted);margin-bottom:14px}
+    h1{margin:0 0 10px;font-size:42px;line-height:1.05;letter-spacing:-.04em}
+    .sub{max-width:920px;color:var(--muted);font-size:16px}
+    .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .pill{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-size:12px}
+    .section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:16px;box-shadow:var(--shadow)}
+    h2{margin:0 0 8px;font-size:28px;letter-spacing:-.03em}
+    h3{margin:0 0 8px;font-size:18px}
+    h4{margin:0 0 6px;font-size:14px;color:var(--muted)}
+    p{margin:0 0 10px}
+    .lead{color:var(--muted);max-width:950px}
+    .grid{display:grid;gap:14px}
+    .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+    .kicker{display:inline-block;margin-bottom:8px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#d8e3ff}
+    .small{font-size:13px;color:var(--muted)}
+    .list{display:grid;gap:8px;margin-top:8px}
+    .item{padding-left:18px;position:relative;color:var(--muted)}
+    .item:before{content:"—";position:absolute;left:0;color:#9fb1d9}
+    .status{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px}
+    .ok{background:rgba(31,157,97,.14);color:#8ef0bb;border:1px solid rgba(31,157,97,.35)}
+    .warn{background:rgba(215,154,30,.14);color:#ffd98a;border:1px solid rgba(215,154,30,.35)}
+    .bad{background:rgba(209,91,91,.14);color:#ffb1b1;border:1px solid rgba(209,91,91,.35)}
+    .note{padding:14px 16px;border-radius:16px;border-left:4px solid #8aa9ff;background:rgba(138,169,255,.10);color:var(--muted);margin-top:12px}
+    .tableWrap{overflow:auto;border:1px solid var(--line);border-radius:16px;margin-top:12px}
+    table{width:100%;border-collapse:collapse;min-width:860px;background:var(--card)}
+    th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#c8d4f5;background:#0a132d}
+    td{font-size:14px;color:var(--muted)}
+    td strong{color:var(--text)}
+    .code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:2px 6px;border-radius:8px;color:#fff}
+    .timeline{display:grid;gap:12px;margin-top:12px}
+    .step{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+    .num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accentText);font-weight:800}
+    .footer{margin-top:10px;color:var(--muted2);font-size:12px}
+    @media (max-width: 900px){
+      .g2,.g3,.g4{grid-template-columns:1fr}
+      h1{font-size:34px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Solo para Aaron Murillo · Diseñador Web</div>
+      <h1>Siguiente proceso post-landings</h1>
+      <p class="sub">Esta guía organiza lo que sigue después de terminar las 7 landing pages de G7Cripto: arquitectura, indexación, medición y activación. El objetivo es que Aaron pueda visualizar qué sí puede desarrollar él directamente, qué depende de acceso técnico y en qué puntos necesita apoyo de marketing, analítica, desarrollo o legal.</p>
+      <div class="meta">
+        <span class="pill">7 landings país</span>
+        <span class="pill">SEO técnico mínimo viable</span>
+        <span class="pill">Search Console + sitemap</span>
+        <span class="pill">GA4 + GTM + eventos</span>
+        <span class="pill">Soporte para campañas pagas</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>1. Qué sigue ahora</h2>
+      <p class="lead">Las landings ya no están en fase de diseño. Ahora entran en fase de sistema: deben quedar bien estructuradas para buscadores, alineadas con campañas pagas, medibles y fáciles de optimizar.</p>
+
+      <div class="grid g4" style="margin-top:14px">
+        <div class="card">
+          <div class="kicker">Arquitectura</div>
+          <h3>Cómo quedan ordenadas</h3>
+          <p class="small">URLs, estructura por país, selector, metadata, canónicos, hreflang y consistencia visual/editorial.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Indexación</div>
+          <h3>Cómo entra a Google</h3>
+          <p class="small">robots.txt, sitemap.xml, Search Console, indexabilidad, títulos, canónicas y rastreo.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Medición</div>
+          <h3>Cómo se mide</h3>
+          <p class="small">GA4, GTM, eventos, UTMs, clicks a stores, WhatsApp, simulador y embudos por país.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Activación</div>
+          <h3>Cómo conecta con pauta</h3>
+          <p class="small">Final URLs, correspondencia anuncio-landing, velocidad mobile, QA, remarketing y reportes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. Lectura rápida: qué puede hacer Aaron y dónde necesita ayuda</h2>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Bloque</th>
+              <th>¿Aaron lo puede desarrollar?</th>
+              <th>Qué sí puede hacer</th>
+              <th>Dónde necesita ayuda</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Arquitectura front-end</strong></td>
+              <td><span class="status ok">Sí, casi completo</span></td>
+              <td>Maquetación final, estructura HTML, selector por país, enlaces internos, títulos, metadatos, canonicals y hreflang en el head.</td>
+              <td>Solo si el sitio depende de CMS, framework o despliegue que él no controle.</td>
+            </tr>
+            <tr>
+              <td><strong>Indexación técnica</strong></td>
+              <td><span class="status warn">Parcial</span></td>
+              <td>Dejar listas las páginas indexables, links rastreables, self-canonical, hreflang y estructura de sitemap propuesta.</td>
+              <td>Desarrollo/DevOps para robots.txt, sitemap.xml, reglas de servidor, redirecciones y publicación real.</td>
+            </tr>
+            <tr>
+              <td><strong>Medición</strong></td>
+              <td><span class="status warn">Parcial</span></td>
+              <td>Agregar data-attributes, IDs, clases y hooks para GTM/GA4; respetar naming de CTAs y botones.</td>
+              <td>Analítica/performance para GA4, GTM, conversiones, Meta Pixel, TikTok Events y validación de eventos.</td>
+            </tr>
+            <tr>
+              <td><strong>Activación paid</strong></td>
+              <td><span class="status warn">Parcial</span></td>
+              <td>Dejar final URLs limpias, páginas rápidas, store links correctos, previsualizaciones y consistencia anuncio-página.</td>
+              <td>Marketing/performance para campañas, UTMs, naming, audiencias, remarketing y asignación presupuestal.</td>
+            </tr>
+            <tr>
+              <td><strong>Claims y legal</strong></td>
+              <td><span class="status bad">No solo</span></td>
+              <td>Implementar el texto aprobado exactamente como se le entregue.</td>
+              <td>Legal/compliance para aprobación final de claims, footer, disclaimers y enlaces públicos por país.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Conclusión práctica: Aaron sí puede dejar listo aproximadamente el 60% al 75% del sistema si tiene acceso al front-end. Lo que normalmente requiere apoyo es: publicación, servidor, Search Console, GTM/GA4, conversiones, UTMs y aprobación final legal.</div>
+    </section>
+
+    <section class="section">
+      <h2>3. Arquitectura</h2>
+      <p class="lead">La arquitectura debe dejar las 7 landings ordenadas como un sistema regional, no como páginas aisladas.</p>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card">
+          <h3>Estructura recomendada de URLs</h3>
+          <div class="list">
+            <div class="item"><span class="code">/co/</span> Colombia</div>
+            <div class="item"><span class="code">/mx/</span> México</div>
+            <div class="item"><span class="code">/ar/</span> Argentina</div>
+            <div class="item"><span class="code">/cl/</span> Chile</div>
+            <div class="item"><span class="code">/ec/</span> Ecuador</div>
+            <div class="item"><span class="code">/pa/</span> Panamá</div>
+            <div class="item"><span class="code">/uy/</span> Uruguay</div>
+          </div>
+          <p class="small" style="margin-top:10px">El selector país puede seguir existiendo, pero no debe ser la única forma de cambiar la página. Cada país debe tener URL propia.</p>
+        </div>
+        <div class="card">
+          <h3>Qué debe quedar fijo en todas</h3>
+          <div class="list">
+            <div class="item">Header y footer base coherentes.</div>
+            <div class="item">Mismo sistema visual y misma navegación.</div>
+            <div class="item">Title, meta description y H1 únicos por país.</div>
+            <div class="item">Moneda, riel, simulador, FAQ y footer legal correctos por país.</div>
+            <div class="item">CTAs consistentes a App Store, Google Play y/o WhatsApp.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card">
+          <h3>Entregable de Aaron</h3>
+          <p class="small">Un template base reutilizable y 7 versiones finales publicables, con URLs limpias, metadatos inyectables y enlaces internos sólidos.</p>
+        </div>
+        <div class="card">
+          <h3>Entregable que requiere apoyo</h3>
+          <p class="small">Integración con framework/CMS, generación automática de sitemap, despliegue productivo, variables de entorno y versionado.</p>
+        </div>
+        <div class="card">
+          <h3>Riesgo a evitar</h3>
+          <p class="small">No dejar las 7 páginas como copias casi idénticas con solo cambio de bandera. Eso debilita SEO y también complica la lectura en paid.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. Indexación</h2>
+      <p class="lead">Hay que preparar bien las señales técnicas: canónicas, sitemap, enlaces rastreables, títulos y alternates regionales.</p>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card">
+          <h3>Checklist técnico mínimo</h3>
+          <div class="list">
+            <div class="item">Cada landing debe responder 200 OK.</div>
+            <div class="item">No debe tener noindex.</div>
+            <div class="item">No debe estar bloqueada en robots.txt.</div>
+            <div class="item">Links internos con anchor y href reales y rastreables.</div>
+            <div class="item">Title único y descriptivo por país.</div>
+            <div class="item">Meta description única por país.</div>
+            <div class="item">Canonical apuntando a sí misma.</div>
+            <div class="item">Hreflang por país y auto-referencia.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Implementación recomendada</h3>
+          <div class="list">
+            <div class="item">Canonical self-referential en cada país.</div>
+            <div class="item">hreflang para es-CO, es-MX, es-AR, es-CL, es-EC, es-PA y es-UY.</div>
+            <div class="item">Agregar x-default si van a tener una portada regional neutra.</div>
+            <div class="item">Sitemap con las 7 URLs y lastmod.</div>
+            <div class="item">Cargar sitemap en Search Console.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card">
+          <h3>Aaron sí puede</h3>
+          <p class="small">Agregar title/meta por país, canonical, hreflang HTML, Open Graph y estructura limpia para indexación.</p>
+        </div>
+        <div class="card">
+          <h3>Necesita ayuda</h3>
+          <p class="small">Publicar robots.txt, generar y servir sitemap.xml, configurar Search Console y validar cobertura.</p>
+        </div>
+        <div class="card">
+          <h3>Definición de terminado</h3>
+          <p class="small">Las 7 URLs publicadas, indexables, incluidas en sitemap y reconocidas correctamente en Search Console.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>5. Medición</h2>
+      <p class="lead">Ya está definido internamente que no basta con medir clic: hay que leer costo por descarga, CTR, tasa de instalación, costo por registro iniciado y señales de confianza.</p>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card">
+          <h3>Eventos mínimos a medir</h3>
+          <div class="list">
+            <div class="item">Click Google Play</div>
+            <div class="item">Click App Store</div>
+            <div class="item">Click WhatsApp</div>
+            <div class="item">Click correo</div>
+            <div class="item">Interacción con simulador</div>
+            <div class="item">Scroll 50% y 90%</div>
+            <div class="item">Apertura de FAQ</div>
+            <div class="item">Click CTA final</div>
+            <div class="item">Click a documentos legales</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Estructura recomendada</h3>
+          <div class="list">
+            <div class="item">GA4 + GTM como base.</div>
+            <div class="item">UTM estándar por país/canal/campaña/anuncio.</div>
+            <div class="item">Eventos con nombres consistentes.</div>
+            <div class="item">ID o data-attributes claros en botones clave.</div>
+            <div class="item">Separar landing view por país.</div>
+            <div class="item">Guardar versionado de cambios por fecha.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Elemento</th>
+              <th>Qué debería exponer Aaron</th>
+              <th>Quién configura la medición</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Botones stores</strong></td>
+              <td>data-cta="play-store" / data-cta="app-store"</td>
+              <td>Analítica / Performance</td>
+            </tr>
+            <tr>
+              <td><strong>WhatsApp</strong></td>
+              <td>data-cta="whatsapp"</td>
+              <td>Analítica / Performance</td>
+            </tr>
+            <tr>
+              <td><strong>Simulador</strong></td>
+              <td>ID por input + botón + resultado</td>
+              <td>Analítica / Performance</td>
+            </tr>
+            <tr>
+              <td><strong>FAQ</strong></td>
+              <td>ID o atributo por bloque</td>
+              <td>Analítica / Performance</td>
+            </tr>
+            <tr>
+              <td><strong>Legal links</strong></td>
+              <td>Atributos por documento</td>
+              <td>Analítica / Performance</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">Definición de terminado para Aaron: dejar todos los CTAs clave medibles sin necesidad de remaquetar después. Definición de terminado para analítica: ver eventos funcionando en GTM Preview, GA4 Realtime y conversiones activables en Ads/Meta/TikTok.</div>
+    </section>
+
+    <section class="section">
+      <h2>6. Activación</h2>
+      <p class="lead">Cada canal tiene un rol distinto, y la landing debe sostenerlo sin romper la experiencia del usuario.</p>
+
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card">
+          <h3>Google Ads</h3>
+          <p class="small">Captura intención. La landing debe coincidir exactamente con la promesa del anuncio y la keyword país.</p>
+        </div>
+        <div class="card">
+          <h3>TikTok</h3>
+          <p class="small">Abre demanda. Aaron solo necesita garantizar que la landing cargue rápido, se vea impecable en móvil y tenga CTA claro para instalaciones o validación.</p>
+        </div>
+        <div class="card">
+          <h3>Meta</h3>
+          <p class="small">Escala y estabiliza. La landing debe sostener confianza: claridad del saldo, beneficios, simulador, FAQ y footer institucional sin ruido visual innecesario.</p>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card">
+          <h3>Qué debe revisar Aaron antes de activar pauta</h3>
+          <div class="list">
+            <div class="item">Final URL correcta por país.</div>
+            <div class="item">Store links correctos.</div>
+            <div class="item">Responsive móvil real.</div>
+            <div class="item">Carga rápida.</div>
+            <div class="item">Sin errores 4xx/5xx.</div>
+            <div class="item">Texto alineado con el anuncio.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Dónde necesita ayuda</h3>
+          <div class="list">
+            <div class="item">Naming de campañas y UTMs.</div>
+            <div class="item">Definición de audiencias y remarketing.</div>
+            <div class="item">Configuración de conversiones.</div>
+            <div class="item">Asignación de presupuestos por país.</div>
+            <div class="item">QA final de claims por marketing/legal.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>7. Secuencia recomendada de trabajo</h2>
+      <div class="timeline">
+        <div class="step">
+          <div class="num">1</div>
+          <div>
+            <h3>Cerrar la arquitectura</h3>
+            <p class="small">Publicar o dejar listas las 7 URLs definitivas, titles, metas, canonicals, hreflang y links legales correctos.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div>
+            <h3>Validar indexación</h3>
+            <p class="small">robots.txt, sitemap.xml, Search Console, cobertura básica, 200 OK, noindex y no bloqueos.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div>
+            <h3>Instalar medición</h3>
+            <p class="small">GA4, GTM, eventos, UTM base, pixels y validación en tiempo real.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <div>
+            <h3>Activar campañas</h3>
+            <p class="small">Mapear cada anuncio a su landing correcta por país y promesa. No enviar tráfico frío a una página equivocada.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">5</div>
+          <div>
+            <h3>Monitoreo semanal</h3>
+            <p class="small">Search Console, GA4, Google Ads Landing Pages, clicks a stores, scroll, rebote, velocidad y cambios de CTR por title/meta.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>8. Checklist final para Aaron</h2>
+      <div class="grid g2">
+        <div class="card">
+          <h3>Debe entregar</h3>
+          <div class="list">
+            <div class="item">7 landings país finalizadas.</div>
+            <div class="item">Title y meta por país.</div>
+            <div class="item">Canonical self por país.</div>
+            <div class="item">Hreflang entre países.</div>
+            <div class="item">Footer institucional consistente.</div>
+            <div class="item">Store links y WhatsApp verificados.</div>
+            <div class="item">IDs/data-attributes para medición.</div>
+            <div class="item">QA móvil completo.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Debe pedir ayuda para</h3>
+          <div class="list">
+            <div class="item">Publicación real en servidor.</div>
+            <div class="item">robots.txt y sitemap.xml.</div>
+            <div class="item">Search Console.</div>
+            <div class="item">GA4 + GTM + pixels.</div>
+            <div class="item">Conversiones en Google Ads / Meta / TikTok.</div>
+            <div class="item">UTM estándar.</div>
+            <div class="item">Aprobación legal final de claims.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note"><strong>Juicio final:</strong> Aaron sí puede desarrollar una parte muy importante del siguiente proceso, especialmente arquitectura front-end, estructura SEO en HTML, consistencia de páginas y preparación para medición. Donde claramente necesita ayuda es en servidor, analítica, Search Console, conversiones y legal/compliance.</div>
+    </section>
+
+    <div class="footer">Documento operativo para visualización del siguiente proceso post-landings. Dirigido a Aaron Murillo para separar claramente lo que depende del diseño web, lo que depende de publicación técnica y lo que depende de marketing, analítica y legal.</div>
+  </div>
+</body>
+</html>
